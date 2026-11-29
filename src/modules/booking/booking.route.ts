@@ -1,11 +1,15 @@
 import { Router } from "express";
+import auth from "../../middleware/auth.middleware";
 import { bookingController } from "./booking.controller";
 
 const router = Router();
 
-// TODO: Attach auth("attendee", "organizer") middleware once auth module is implemented
-router.post("/", bookingController.createBooking);
-router.get("/", bookingController.getUserBookings);
-router.patch("/:id/cancel", bookingController.cancelBooking);
+router.post("/", auth("attendee", "organizer"), bookingController.createBooking);
+router.get("/", auth("attendee", "organizer"), bookingController.getUserBookings);
+router.patch(
+  "/:id/cancel",
+  auth("attendee", "organizer"),
+  bookingController.cancelBooking,
+);
 
 export const bookingRoute = router;

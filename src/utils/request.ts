@@ -4,7 +4,10 @@ import { AppError } from "./AppError";
 /**
  * Parses a route parameter as a positive integer, throwing 400 AppError if invalid.
  */
-export const parsePositiveIntId = (rawId: string | undefined, field = "id"): number => {
+export const parsePositiveIntId = (
+  rawId: string | undefined,
+  field = "id",
+): number => {
   if (!rawId || !/^\d+$/.test(rawId)) {
     throw new AppError(400, "Validation Error", [
       { field, message: `Invalid ${field}` },
@@ -20,16 +23,11 @@ export const parsePositiveIntId = (rawId: string | undefined, field = "id"): num
 };
 
 /**
- * Resolves the current user id from req.user (set by auth middleware).
- * Temporary fallback to x-user-id header while auth middleware is deferred.
+ * Resolves the authenticated user id from req.user set by auth middleware.
  */
 export const getRequestUserId = (req: Request): number => {
-  if (req.user?.id) {
-    return req.user.id;
+  if (!req.user?.id) {
+    throw new AppError(401, "Unauthorized access");
   }
-  const headerId = req.headers["x-user-id"];
-  if (typeof headerId === "string" && /^\d+$/.test(headerId)) {
-    return Number(headerId);
-  }
-  throw new AppError(401, "Unauthorized access");
+  return req.user.id;
 };
