@@ -1,40 +1,32 @@
-import express, {
-  type Application,
-  type Request,
-  type Response,
-} from "express";
-
-import config from "./config";
-import { initDB, pool } from "./db";
-
-import cors from "cors"
-import cookieParser from "cookie-parser"
+import cors from "cors";
+import express, { type Application, type Request, type Response } from "express";
+import errorMiddleware from "./middleware/error.middleware";
+import { bookingRoute } from "./modules/booking/booking.route";
+import { eventRoute } from "./modules/event/event.route";
 
 const app: Application = express();
-// const port = 5000;
 
-const corsOptions = {
-  origin : 'http://localhost:3000',
-  optionsSuccessStatus:200
-}
-app.use(cors(corsOptions));
-app.use(cookieParser())
+app.use(cors());
 app.use(express.json());
-app.use(express.text());
-app.use(express.urlencoded({ extended: true })); // extended for nexted data
+app.use(express.urlencoded({ extended: true }));
 
+app.use("/api/v1/events", eventRoute);
+app.use("/api/v1/bookings", bookingRoute);
 
-
-app.get("/", (req: Request, res: Response) => {
-  // console.log(req);
-  // res.send('Hello World!');
+app.get("/", (_req: Request, res: Response) => {
   res.status(200).json({
     success: true,
-    message: "This is root route",
-    author: "TAWSiF",
+    message: "EventHive API is running",
   });
 });
 
+app.use((_req: Request, res: Response) => {
+  res.status(404).json({
+    success: false,
+    message: "Route not found",
+  });
+});
 
+app.use(errorMiddleware);
 
-export default app
+export default app;
