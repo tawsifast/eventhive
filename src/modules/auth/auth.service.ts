@@ -82,7 +82,7 @@ const loginUserFromDB = async (
       email: user.email,
       role: user.role,
     },
-  };
+  }
 };
 
 export const authService = {
