@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
-import { getRequestUserId } from "../../utils/request";
+import { getRequestUserId, parsePositiveIntId } from "../../utils/request";
 import { bookingService } from "./booking.service";
+import { validateCreateBooking } from "./booking.validation";
 
 const createBooking = async (
   req: Request,
@@ -9,7 +10,8 @@ const createBooking = async (
 ): Promise<void> => {
   try {
     const attendeeId = getRequestUserId(req);
-    const booking = await bookingService.createBookingIntoDB(req.body, attendeeId);
+    const payload = validateCreateBooking(req.body);
+    const booking = await bookingService.createBookingIntoDB(payload, attendeeId);
 
     res.status(201).json({
       success: true,
@@ -46,7 +48,7 @@ const cancelBooking = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const bookingId = Number(req.params.id);
+    const bookingId = parsePositiveIntId(req.params.id as string | undefined);
     const attendeeId = getRequestUserId(req);
     const booking = await bookingService.cancelBookingInDB(bookingId, attendeeId);
 

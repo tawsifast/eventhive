@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import { authService } from "./auth.service";
+import { validateLogin, validateSignup } from "./auth.validation";
 
 const signupUser = async (
   req: Request,
@@ -7,7 +8,8 @@ const signupUser = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const user = await authService.signupUserIntoDB(req.body);
+    const payload = validateSignup(req.body);
+    const user = await authService.signupUserIntoDB(payload);
 
     res.status(201).json({
       success: true,
@@ -25,7 +27,8 @@ const loginUser = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const result = await authService.loginUserFromDB(req.body);
+    const payload = validateLogin(req.body);
+    const result = await authService.loginUserFromDB(payload);
 
     res.status(200).json({
       success: true,

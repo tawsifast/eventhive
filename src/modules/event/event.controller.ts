@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
-import { getRequestUserId } from "../../utils/request";
+import { getRequestUserId, parsePositiveIntId } from "../../utils/request";
 import { eventService } from "./event.service";
+import { validateCreateEvent, validateUpdateEvent } from "./event.validation";
 
 const createEvent = async (
   req: Request,
@@ -9,7 +10,8 @@ const createEvent = async (
 ): Promise<void> => {
   try {
     const organizerId = getRequestUserId(req);
-    const event = await eventService.createEventIntoDB(req.body, organizerId);
+    const payload = validateCreateEvent(req.body);
+    const event = await eventService.createEventIntoDB(payload, organizerId);
 
     res.status(201).json({
       success: true,
@@ -47,7 +49,7 @@ const getSingleEvent = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const id = Number(req.params.id);
+    const id = parsePositiveIntId(req.params.id as string | undefined);
     const event = await eventService.getSingleEventFromDB(id);
 
     res.status(200).json({
@@ -66,9 +68,10 @@ const updateEvent = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const id = Number(req.params.id);
+    const id = parsePositiveIntId(req.params.id as string | undefined);
     const organizerId = getRequestUserId(req);
-    const event = await eventService.updateEventInDB(id, req.body, organizerId);
+    const payload = validateUpdateEvent(req.body);
+    const event = await eventService.updateEventInDB(id, payload, organizerId);
 
     res.status(200).json({
       success: true,
@@ -86,7 +89,7 @@ const deleteEvent = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const id = Number(req.params.id);
+    const id = parsePositiveIntId(req.params.id as string | undefined);
     const organizerId = getRequestUserId(req);
     await eventService.deleteEventFromDB(id, organizerId);
 

@@ -5,6 +5,10 @@ interface PgError extends Error {
   code?: string;
 }
 
+interface SyntaxErrorWithStatus extends SyntaxError {
+  status?: number;
+}
+
 const errorMiddleware = (
   err: unknown,
   _req: Request,
@@ -16,6 +20,15 @@ const errorMiddleware = (
       success: false,
       message: err.message,
       ...(err.errors ? { errors: err.errors } : {}),
+    });
+    return;
+  }
+
+  const syntaxErr = err as SyntaxErrorWithStatus;
+  if (syntaxErr instanceof SyntaxError && syntaxErr.status === 400) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid JSON payload",
     });
     return;
   }
